@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animal Pixel Dance</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: monospace;
+      overflow: hidden;
+    }
+
+    h1 {
+      color: #e94560;
+      font-size: 2rem;
+      margin-bottom: 2rem;
+      text-shadow: 0 0 20px #e94560;
+      animation: pulse 1s ease-in-out infinite alternate;
+      letter-spacing: 4px;
+    }
+
+    @keyframes pulse {
+      from { text-shadow: 0 0 10px #e94560; }
+      to   { text-shadow: 0 0 30px #e94560, 0 0 60px #ff6b6b; }
+    }
+
+    .stage {
+      display: flex;
+      gap: 3rem;
+      align-items: flex-end;
+      padding: 2rem;
+      background: rgba(255,255,255,0.03);
+      border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+    }
+
+    /* ── PIXEL SPRITE BASE ── */
+    .animal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      cursor: pointer;
+    }
+
+    .animal-name {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      margin-top: 0.5rem;
+    }
+
+    /* Each pixel sprite is drawn with box-shadows on a 1px element */
+    .sprite {
+      width: 1px;
+      height: 1px;
+      position: relative;
+      transform-origin: center bottom;
+    }
+
+    /* ── DANCE ANIMATIONS ── */
+    @keyframes bounce {
+      0%,100% { transform: translateY(0) scaleX(1); }
+      25%      { transform: translateY(-12px) scaleX(0.9); }
+      50%      { transform: translateY(0) scaleX(1); }
+      75%      { transform: translateY(-6px) scaleX(1.05); }
+    }
+
+    @keyframes wiggle {
+      0%,100% { transform: rotate(0deg) translateY(0); }
+      20%      { transform: rotate(-10deg) translateY(-4px); }
+      40%      { transform: rotate(10deg) translateY(-8px); }
+      60%      { transform: rotate(-8deg) translateY(-4px); }
+      80%      { transform: rotate(8deg) translateY(-2px); }
+    }
+
+    @keyframes spin-bounce {
+      0%,100% { transform: translateY(0) rotate(0deg); }
+      30%      { transform: translateY(-14px) rotate(-15deg); }
+      60%      { transform: translateY(-14px) rotate(15deg); }
+      80%      { transform: translateY(0) rotate(0deg); }
+    }
+
+    @keyframes sway {
+      0%,100% { transform: translateX(0) translateY(0) rotate(0deg); }
+      25%      { transform: translateX(-8px) translateY(-4px) rotate(-5deg); }
+      75%      { transform: translateX(8px) translateY(-4px) rotate(5deg); }
+    }
+
+    @keyframes stomp {
+      0%,100% { transform: translateY(0) scaleY(1); }
+      20%      { transform: translateY(-16px) scaleY(1); }
+      35%      { transform: translateY(0) scaleY(0.85); }
+      50%      { transform: translateY(0) scaleY(1); }
+      70%      { transform: translateY(-8px) scaleY(1); }
+      85%      { transform: translateY(0) scaleY(0.9); }
+    }
+
+    @keyframes flap {
+      0%,100% { transform: translateY(0) scaleX(1); }
+      25%      { transform: translateY(-10px) scaleX(1.1); }
+      50%      { transform: translateY(-18px) scaleX(0.9); }
+      75%      { transform: translateY(-10px) scaleX(1.1); }
+    }
+
+    /* ── GROUND GLOW ── */
+    .glow {
+      width: 48px;
+      height: 6px;
+      border-radius: 50%;
+      margin-top: -4px;
+      animation: glow-pulse 0.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow-pulse {
+      from { opacity: 0.3; transform: scaleX(0.8); }
+      to   { opacity: 0.8; transform: scaleX(1.1); }
+    }
+
+    /* ── MUSIC NOTES ── */
+    .notes {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .note {
+      position: absolute;
+      font-size: 1.5rem;
+      animation: float-note linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes float-note {
+      0%   { opacity: 0; transform: translateY(0) rotate(0deg); }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-80vh) rotate(360deg); }
+    }
+
+    /* ── DISCO FLOOR ── */
+    .floor {
+      display: grid;
+      grid-template-columns: repeat(12, 32px);
+      grid-template-rows: repeat(2, 16px);
+      gap: 2px;
+      margin-top: 1.5rem;
+    }
+
+    .tile {
+      border-radius: 3px;
+      animation: tile-flash linear infinite;
+    }
+
+    @keyframes tile-flash {
+      0%,100% { opacity: 0.15; }
+      50%      { opacity: 0.9; }
+    }
+
+    /* controls */
+    .controls {
+      margin-top: 2rem;
+      display: flex;
+      gap: 1rem;
+    }
+
+    .btn {
+      background: none;
+      border: 2px solid rgba(255,255,255,0.3);
+      color: rgba(255,255,255,0.7);
+      padding: 0.5rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: monospace;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      border-color: #e94560;
+      color: #e94560;
+      box-shadow: 0 0 12px rgba(233,69,96,0.4);
+    }
+  </style>
+</head>
+<body>
+
+<div class="notes" id="notes"></div>
+
+<h1>PIXEL DANCE PARTY</h1>
+
+<div class="stage" id="stage">
+  <!-- Animals rendered by JS -->
+</div>
+
+<div class="floor" id="floor"></div>
+
+<div class="controls">
+  <button class="btn" onclick="toggleSpeed()">SPEED</button>
+  <button class="btn" onclick="randomiseColors()">COLORS</button>
+  <button class="btn" onclick="addNote()">NOTE</button>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// Pixel sprites: each entry is [col, row, color]
+// Origin is top-left of the bounding box; scale = 6px per pixel
+// ─────────────────────────────────────────────
+const SCALE = 6;
+
+const animals = [
+  {
+    name: "CAT",
+    glow: "#ff9f43",
+    anim: "wiggle 0.6s ease-in-out infinite",
+    pixels: [
+      // ears
+      [0,0,"#f9ca24"],[1,0,"#f9ca24"],[3,0,"#f9ca24"],[4,0,"#f9ca24"],
+      [0,1,"#f9ca24"],[4,1,"#f9ca24"],
+      // head
+      [1,2,"#f9ca24"],[2,2,"#f9ca24"],[3,2,"#f9ca24"],
+      [0,3,"#f9ca24"],[1,3,"#f9ca24"],[2,3,"#f9ca24"],[3,3,"#f9ca24"],[4,3,"#f9ca24"],
+      // eyes & nose
+      [1,3,"#2c2c54"],[3,3,"#2c2c54"],
+      [2,4,"#ff6b9d"],
+      // body
+      [0,5,"#f9ca24"],[1,5,"#f9ca24"],[2,5,"#f9ca24"],[3,5,"#f9ca24"],[4,5,"#f9ca24"],
+      [0,6,"#f9ca24"],[1,6,"#f9ca24"],[2,6,"#f9ca24"],[3,6,"#f9ca24"],[4,6,"#f9ca24"],
+      // legs
+      [0,7,"#f9ca24"],[1,7,"#f9ca24"],[3,7,"#f9ca24"],[4,7,"#f9ca24"],
+      // tail
+      [5,5,"#f9ca24"],[6,4,"#f9ca24"],[6,3,"#f9ca24"],[5,3,"#f9ca24"],
+    ],
+    w: 7, h: 8
+  },
+  {
+    name: "FROG",
+    glow: "#6ab04c",
+    anim: "bounce 0.5s ease-in-out infinite",
+    pixels: [
+      // eyes
+      [0,0,"#6ab04c"],[1,0,"#6ab04c"],[3,0,"#6ab04c"],[4,0,"#6ab04c"],
+      [0,1,"#badc58"],[1,1,"#2c2c54"],[3,1,"#2c2c54"],[4,1,"#badc58"],
+      // head
+      [0,2,"#6ab04c"],[1,2,"#6ab04c"],[2,2,"#6ab04c"],[3,2,"#6ab04c"],[4,2,"#6ab04c"],
+      // mouth
+      [0,3,"#6ab04c"],[1,3,"#e55039"],[2,3,"#f5cba7"],[3,3,"#e55039"],[4,3,"#6ab04c"],
+      // body
+      [0,4,"#6ab04c"],[1,4,"#badc58"],[2,4,"#badc58"],[3,4,"#badc58"],[4,4,"#6ab04c"],
+      [0,5,"#6ab04c"],[1,5,"#badc58"],[2,5,"#badc58"],[3,5,"#badc58"],[4,5,"#6ab04c"],
+      // legs
+      [-1,6,"#6ab04c"],[0,6,"#6ab04c"],[1,6,"#6ab04c"],[3,6,"#6ab04c"],[4,6,"#6ab04c"],[5,6,"#6ab04c"],
+      [-2,7,"#6ab04c"],[5,7,"#6ab04c"],[6,7,"#6ab04c"],
+    ],
+    w: 7, h: 8
+  },
+  {
+    name: "PENGUIN",
+    glow: "#45aaf2",
+    anim: "sway 0.8s ease-in-out infinite",
+    pixels: [
+      // head
+      [1,0,"#2c2c54"],[2,0,"#2c2c54"],[3,0,"#2c2c54"],
+      [0,1,"#2c2c54"],[1,1,"#ffffff"],[2,1,"#ffffff"],[3,1,"#ffffff"],[4,1,"#2c2c54"],
+      [0,2,"#2c2c54"],[1,2,"#2c2c54"],[2,2,"#f39c12"],[3,2,"#2c2c54"],[4,2,"#2c2c54"],
+      // beak
+      [2,3,"#f39c12"],
+      // body
+      [0,4,"#2c2c54"],[1,4,"#ffffff"],[2,4,"#ffffff"],[3,4,"#ffffff"],[4,4,"#2c2c54"],
+      [0,5,"#2c2c54"],[1,5,"#ffffff"],[2,5,"#ffffff"],[3,5,"#ffffff"],[4,5,"#2c2c54"],
+      [-1,5,"#2c2c54"],[5,5,"#2c2c54"],
+      // feet
+      [-1,6,"#f39c12"],[0,6,"#f39c12"],[3,6,"#f39c12"],[4,6,"#f39c12"],[5,6,"#f39c12"],
+    ],
+    w: 6, h: 7
+  },
+  {
+    name: "BUNNY",
+    glow: "#fd79a8",
+    anim: "spin-bounce 0.7s ease-in-out infinite",
+    pixels: [
+      // ears
+      [1,0,"#fdcfe8"],[3,0,"#fdcfe8"],
+      [1,1,"#fdcfe8"],[3,1,"#fdcfe8"],
+      [1,2,"#ff6b9d"],[3,2,"#ff6b9d"],
+      [1,3,"#fdcfe8"],[3,3,"#fdcfe8"],
+      // head
+      [0,4,"#fdcfe8"],[1,4,"#fdcfe8"],[2,4,"#fdcfe8"],[3,4,"#fdcfe8"],[4,4,"#fdcfe8"],
+      [0,5,"#fdcfe8"],[1,5,"#2c2c54"],[2,5,"#fdcfe8"],[3,5,"#2c2c54"],[4,5,"#fdcfe8"],
+      [1,6,"#fdcfe8"],[2,6,"#ff6b9d"],[3,6,"#fdcfe8"],
+      // body
+      [0,7,"#fdcfe8"],[1,7,"#fdcfe8"],[2,7,"#fdcfe8"],[3,7,"#fdcfe8"],[4,7,"#fdcfe8"],
+      [0,8,"#fdcfe8"],[4,8,"#fdcfe8"],
+      // tail
+      [5,7,"#ffffff"],[5,6,"#ffffff"],
+    ],
+    w: 6, h: 9
+  },
+  {
+    name: "BEAR",
+    glow: "#e17055",
+    anim: "stomp 0.65s ease-in-out infinite",
+    pixels: [
+      // ears
+      [0,0,"#8B4513"],[1,0,"#8B4513"],[3,0,"#8B4513"],[4,0,"#8B4513"],
+      [0,1,"#c8956c"],[3,1,"#c8956c"],
+      // head
+      [0,2,"#8B4513"],[1,2,"#8B4513"],[2,2,"#8B4513"],[3,2,"#8B4513"],[4,2,"#8B4513"],
+      [0,3,"#8B4513"],[1,3,"#2c2c54"],[2,3,"#c8956c"],[3,3,"#2c2c54"],[4,3,"#8B4513"],
+      [1,4,"#8B4513"],[2,4,"#2c2c54"],[3,4,"#8B4513"],
+      // snout
+      [1,5,"#c8956c"],[2,5,"#c8956c"],[3,5,"#c8956c"],
+      // body
+      [0,6,"#8B4513"],[1,6,"#8B4513"],[2,6,"#8B4513"],[3,6,"#8B4513"],[4,6,"#8B4513"],
+      [0,7,"#8B4513"],[1,7,"#8B4513"],[2,7,"#8B4513"],[3,7,"#8B4513"],[4,7,"#8B4513"],
+      // paws
+      [0,8,"#8B4513"],[4,8,"#8B4513"],
+    ],
+    w: 5, h: 9
+  },
+  {
+    name: "DUCK",
+    glow: "#fdcb6e",
+    anim: "flap 0.55s ease-in-out infinite",
+    pixels: [
+      // head
+      [2,0,"#fdcb6e"],[3,0,"#fdcb6e"],
+      [1,1,"#fdcb6e"],[2,1,"#fdcb6e"],[3,1,"#fdcb6e"],[4,1,"#fdcb6e"],
+      // beak
+      [4,1,"#e17055"],[5,1,"#e17055"],
+      // eye
+      [2,1,"#2c2c54"],
+      // wing
+      [0,2,"#fdcb6e"],[1,2,"#fdcb6e"],[2,2,"#fdcb6e"],[3,2,"#fdcb6e"],[4,2,"#fdcb6e"],
+      [-1,3,"#fdcb6e"],[0,3,"#f6e58d"],[1,3,"#f6e58d"],[2,3,"#f6e58d"],[3,3,"#fdcb6e"],
+      [0,4,"#fdcb6e"],[1,4,"#fdcb6e"],[2,4,"#fdcb6e"],
+      // feet
+      [0,5,"#e17055"],[1,5,"#e17055"],[2,5,"#e17055"],
+    ],
+    w: 7, h: 6
+  },
+];
+
+// ── BUILD SPRITES ──
+function buildSprite(animal) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "animal";
+  wrapper.title = `Click ${animal.name}!`;
+
+  const spriteContainer = document.createElement("div");
+  spriteContainer.style.position = "relative";
+  spriteContainer.style.width = (animal.w * SCALE) + "px";
+  spriteContainer.style.height = (animal.h * SCALE) + "px";
+  spriteContainer.style.animation = animal.anim;
+
+  // Draw pixels
+  animal.pixels.forEach(([c, r, color]) => {
+    const px = document.createElement("div");
+    px.style.cssText = `
+      position:absolute;
+      left:${c * SCALE}px;
+      top:${r * SCALE}px;
+      width:${SCALE}px;
+      height:${SCALE}px;
+      background:${color};
+      image-rendering:pixelated;
+    `;
+    spriteContainer.appendChild(px);
+  });
+
+  // Click to do a spin
+  spriteContainer.addEventListener("click", () => {
+    spriteContainer.style.animation = "none";
+    spriteContainer.style.transform = "scale(1.4)";
+    setTimeout(() => {
+      spriteContainer.style.transform = "";
+      spriteContainer.style.animation = animal.anim;
+    }, 400);
+    spawnNoteAt(spriteContainer);
+  });
+
+  const glow = document.createElement("div");
+  glow.className = "glow";
+  glow.style.background = `radial-gradient(ellipse, ${animal.glow} 0%, transparent 70%)`;
+
+  const label = document.createElement("div");
+  label.className = "animal-name";
+  label.textContent = animal.name;
+
+  wrapper.appendChild(spriteContainer);
+  wrapper.appendChild(glow);
+  wrapper.appendChild(label);
+  return wrapper;
+}
+
+const stage = document.getElementById("stage");
+animals.forEach(a => stage.appendChild(buildSprite(a)));
+
+// ── DISCO FLOOR ──
+const COLORS = ["#e94560","#6ab04c","#45aaf2","#f9ca24","#fd79a8","#fdcb6e","#a29bfe","#00cec9"];
+const floor = document.getElementById("floor");
+const tiles = [];
+
+for (let i = 0; i < 24; i++) {
+  const tile = document.createElement("div");
+  tile.className = "tile";
+  tile.style.background = COLORS[i % COLORS.length];
+  tile.style.animationDuration = (0.3 + Math.random() * 0.7) + "s";
+  tile.style.animationDelay = (-Math.random() * 1) + "s";
+  floor.appendChild(tile);
+  tiles.push(tile);
+}
+
+// ── MUSIC NOTES ──
+const NOTE_CHARS = ["♩","♪","♫","♬","𝅗𝅥","♭","♮","♯"];
+const notesContainer = document.getElementById("notes");
+
+function addNote() {
+  const note = document.createElement("div");
+  note.className = "note";
+  note.textContent = NOTE_CHARS[Math.floor(Math.random() * NOTE_CHARS.length)];
+  note.style.left = (5 + Math.random() * 90) + "vw";
+  note.style.bottom = "0";
+  note.style.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+  const dur = 2 + Math.random() * 3;
+  note.style.animationDuration = dur + "s";
+  note.style.animationDelay = "0s";
+  note.style.fontSize = (1 + Math.random() * 1.5) + "rem";
+  notesContainer.appendChild(note);
+  setTimeout(() => note.remove(), dur * 1000 + 200);
+}
+
+function spawnNoteAt(el) {
+  const rect = el.getBoundingClientRect();
+  const note = document.createElement("div");
+  note.className = "note";
+  note.textContent = NOTE_CHARS[Math.floor(Math.random() * NOTE_CHARS.length)];
+  note.style.left = rect.left + "px";
+  note.style.top = rect.top + "px";
+  note.style.position = "fixed";
+  note.style.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+  note.style.animationDuration = "1.5s";
+  notesContainer.appendChild(note);
+  setTimeout(() => note.remove(), 1600);
+}
+
+// Auto spawn notes
+setInterval(addNote, 600);
+
+// ── SPEED TOGGLE ──
+let fast = false;
+function toggleSpeed() {
+  fast = !fast;
+  const factor = fast ? 0.4 : 1;
+  document.querySelectorAll(".animal > div[style*='animation']").forEach(el => {
+    const anim = el.style.animation;
+    // rebuild with new factor handled via class
+  });
+  // simpler: toggle a CSS variable
+  document.documentElement.style.setProperty("--speed", factor);
+  // Apply by re-setting each sprite's animation duration inline
+  document.querySelectorAll(".stage .animal > div:first-child").forEach((el, i) => {
+    const base = animals[i]?.anim || "";
+    const match = base.match(/([\d.]+)s/);
+    if (match) {
+      const origDur = parseFloat(match[1]);
+      const newDur = origDur * factor;
+      el.style.animation = base.replace(match[0], newDur + "s");
+    }
+  });
+}
+
+// ── RANDOMISE COLORS ──
+function randomiseColors() {
+  tiles.forEach(tile => {
+    tile.style.background = COLORS[Math.floor(Math.random() * COLORS.length)];
+  });
+  document.querySelectorAll(".glow").forEach(g => {
+    g.style.background = `radial-gradient(ellipse, ${COLORS[Math.floor(Math.random()*COLORS.length)]} 0%, transparent 70%)`;
+  });
+}
+</script>
+</body>
+</html>
